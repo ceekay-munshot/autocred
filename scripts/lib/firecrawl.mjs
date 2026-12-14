@@ -9,7 +9,7 @@
  * process.env, never inlined into the client bundle.
  */
 
-export const FIRECRAWL_ENDPOINT = "https://api.firecrawl.dev/v1/scrape";
+export const FIRECRAWL_ENDPOINT = "https://api.firecrawl.dev/v2/scrape";
 
 export const CONTENT_FIELDS = [
   ["data", "markdown"],
@@ -63,7 +63,7 @@ export function pickContent(payload) {
 }
 
 /**
- * Call Firecrawl /v1/scrape. Returns a normalized envelope:
+ * Call Firecrawl /v2/scrape. Returns a normalized envelope:
  *   { ok, status, payload, rawText, ms, parseError, networkError }
  *
  * Never throws on HTTP errors — caller decides what to do. Network
@@ -92,7 +92,8 @@ export async function scrapeUrl({ url, formats = ["markdown"], onlyMainContent =
         "Content-Type": "application/json",
         Authorization: `Bearer ${process.env.FIRECRAWL_API_KEY}`,
       },
-      body: JSON.stringify({ url, formats, onlyMainContent }),
+      // maxAge: 0 keeps v1 behaviour (always a fresh scrape); v2 defaults to a 2-day cache.
+      body: JSON.stringify({ url, formats, onlyMainContent, maxAge: 0 }),
       signal: controller.signal,
     });
   } catch (err) {
